@@ -597,8 +597,10 @@ window.PazapaLMS = (function () {
   var api = null, ver = null, started = false, lessonKey = "pazapa_sound_train";
   function find(win, name) {
     var n = 0;
-    while (win && !win[name] && win.parent && win.parent !== win && n < 10) { n++; win = win.parent; }
-    return win && win[name] ? win[name] : null;
+    try {
+      while (win && !win[name] && win.parent && win.parent !== win && n < 10) { n++; win = win.parent; }
+      return win && win[name] ? win[name] : null;
+    } catch (e) { return null; } /* parent on another domain (e.g. Moodle iframe): no SCORM API reachable */
   }
   function discover() {
     var w = window, a = find(w, "API_1484_11");
@@ -959,7 +961,7 @@ window.PazapaLMS = (function () {
   $('btnStart').onclick = function () { $('start').classList.add('hidden'); A.say(R.instr, $('btnInstr')); };
 
   // ---------- boot ----------
-  LMS.init(CFG.lessonId);
+  try { LMS.init(CFG.lessonId); } catch (e) {}
   if (!preview) { restore(LMS.load()); LMS.onRestore(function (s) { restore(s); }); }
   startRound();
   if (state.completed && !preview) { $('start').classList.add('hidden'); showEnd(); A.stop(); }
